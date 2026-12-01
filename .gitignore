@@ -1,0 +1,15 @@
+﻿node_modules/
+dist/
+.vite/
+coverage/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+console.jsonl
+.DS_Store
+Thumbs.db
+out/
+cache/
+broadcast/

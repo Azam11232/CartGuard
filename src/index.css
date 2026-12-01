@@ -1,0 +1,263 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * CartGuard: Premium Tactile Neumorphism.
+ * Colours, radii and shadows come from tailwind.config.js. This file only
+ * holds the reusable component classes built from those tokens.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #edf2f8;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: #edf2f8;
+  color: #17243a;
+  font-family: 'DM Sans', ui-sans-serif, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: 'Space Grotesk', ui-sans-serif, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: rgba(66, 99, 223, 0.22);
+}
+
+@layer components {
+  /* ---------- Surfaces ---------- */
+  .neu-card {
+    @apply rounded-card bg-surface shadow-raised;
+    background-image: linear-gradient(145deg, #f9fbfe 0%, #f3f6fb 100%);
+  }
+  .neu-card-sm {
+    @apply rounded-ctl bg-surface shadow-raised-sm;
+  }
+  .neu-well {
+    @apply rounded-card bg-well shadow-inset;
+  }
+  .neu-well-sm {
+    @apply rounded-ctl bg-well shadow-inset-sm;
+  }
+  /* Interactive cards lift on hover */
+  .neu-lift {
+    @apply transition-[transform,box-shadow] duration-200 ease-out;
+  }
+  .neu-lift:hover {
+    @apply -translate-y-1 shadow-raised-lg;
+  }
+
+  /* ---------- Inputs ---------- */
+  .neu-input {
+    @apply w-full rounded-ctl bg-well px-4 py-3 text-[15px] text-ink shadow-inset outline-none transition-shadow duration-150;
+    @apply placeholder:text-ink-2;
+  }
+  .neu-input:focus-visible {
+    box-shadow:
+      inset 4px 4px 9px rgba(147, 163, 186, 0.32),
+      inset -4px -4px 9px rgba(255, 255, 255, 0.9),
+      0 0 0 2px rgba(66, 99, 223, 0.6);
+  }
+
+  /* ---------- Buttons ---------- */
+  .neu-btn {
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-ctl bg-surface px-5 py-2.5 text-sm font-semibold text-ink shadow-raised-sm;
+    @apply transition-[transform,box-shadow,background-color,color] duration-150 ease-out;
+  }
+  .neu-btn:hover:not(:disabled) {
+    @apply -translate-y-px shadow-raised;
+    background-color: #fafcff;
+  }
+  .neu-btn:active:not(:disabled),
+  .neu-btn[aria-pressed='true'] {
+    @apply translate-y-0 bg-well text-accent shadow-inset-sm;
+  }
+  .neu-btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .neu-btn svg {
+    @apply transition-transform duration-150;
+  }
+  .neu-btn:hover:not(:disabled) svg.lucide-arrow-right {
+    transform: translateX(3px);
+  }
+  .neu-btn:hover:not(:disabled) svg.lucide-plus {
+    transform: rotate(90deg);
+  }
+  .neu-btn-primary {
+    @apply bg-accent text-white shadow-accent;
+    background-image: linear-gradient(180deg, #4b6ae6 0%, #4263df 100%);
+  }
+  .neu-btn-primary:hover:not(:disabled) {
+    @apply bg-accent-hover text-white shadow-accent-lg;
+    background-image: linear-gradient(180deg, #3f5fd8 0%, #3454cb 100%);
+  }
+  .neu-btn-primary:active:not(:disabled) {
+    @apply bg-accent-hover text-white shadow-accent-pressed;
+  }
+  .neu-btn-danger {
+    @apply text-danger-ink;
+  }
+  .neu-btn-success {
+    @apply text-success-ink;
+  }
+  .neu-btn-sm {
+    @apply min-h-[40px] px-4 py-1.5 text-[13px];
+  }
+  .neu-icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-raised-sm;
+    @apply transition-[transform,box-shadow,color] duration-150 ease-out;
+  }
+  .neu-icon-btn:hover:not(:disabled) {
+    @apply -translate-y-px text-accent shadow-raised;
+  }
+  .neu-icon-btn:active:not(:disabled) {
+    @apply translate-y-0 shadow-inset-sm;
+  }
+  .neu-icon-btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .neu-btn.neu-btn-primary.neu-icon-btn {
+    @apply text-white;
+  }
+
+  .neu-btn:focus-visible,
+  .neu-icon-btn:focus-visible,
+  .neu-chip:focus-visible,
+  .neu-focus:focus-visible {
+    outline: 2px solid #4263df;
+    outline-offset: 2px;
+  }
+
+  /* ---------- Chips and badges ---------- */
+  .neu-chip {
+    @apply inline-flex min-h-[40px] select-none items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-4 py-1.5 text-[13px] font-semibold text-ink-3 shadow-raised-xs;
+    @apply transition-[transform,box-shadow,color,background-color] duration-150 ease-out;
+  }
+  .neu-chip:hover {
+    @apply -translate-y-px text-ink;
+  }
+  .neu-chip[aria-pressed='true'],
+  .neu-chip[aria-selected='true'] {
+    @apply translate-y-0 bg-well text-accent shadow-inset-sm;
+  }
+
+  .neu-badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-well px-2.5 py-1 text-xs font-semibold shadow-inset-sm;
+  }
+
+  /* ---------- Misc ---------- */
+  .neu-divider {
+    height: 2px;
+    border-radius: 2px;
+    box-shadow:
+      inset 1px 1px 2px rgba(147, 163, 186, 0.32),
+      inset -1px -1px 2px rgba(255, 255, 255, 0.9);
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-3;
+  }
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Page reveal: each top-level block of a page rises in with a short stagger.
+ * fill-mode is "backwards" so no transform lingers afterwards (a lingering
+ * transform would trap position:fixed dialogs inside the page).
+ */
+@keyframes cg-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.cg-page > * > * {
+  animation: cg-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.cg-page > * > *:nth-child(2) { animation-delay: 40ms; }
+.cg-page > * > *:nth-child(3) { animation-delay: 80ms; }
+.cg-page > * > *:nth-child(4) { animation-delay: 120ms; }
+.cg-page > * > *:nth-child(5) { animation-delay: 160ms; }
+.cg-page > * > *:nth-child(n + 6) { animation-delay: 200ms; }
+
+/* Active navigation pill (shared by sidebar and mobile bar) */
+.nav-pill {
+  background-image: linear-gradient(135deg, #5f7df2 0%, #4263df 55%, #3a56cf 100%);
+}
+
+.neu-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(147, 163, 186, 0.7) transparent;
+}
+.neu-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.neu-scroll::-webkit-scrollbar-thumb {
+  background: rgba(147, 163, 186, 0.6);
+  border-radius: 8px;
+}
+
+.cg-spin {
+  animation: spin 0.8s linear infinite;
+}
+
+/* Image loading shimmer */
+.cg-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.cg-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: shimmer 1.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keep the Arc Studio watermark clear of the mobile navigation */
+@media (max-width: 1023px) {
+  a[href='https://studio.arc.io/'][style*='fixed'] {
+    bottom: 96px !important;
+    right: 10px !important;
+    opacity: 0.85;
+  }
+}
