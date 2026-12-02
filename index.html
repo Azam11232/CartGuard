@@ -3,9 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="generator" content="Arc Studio by Circle — https://studio.arc.io" />
     <meta name="theme-color" content="#E9EEF4" />
     <title>CartGuard | Shop smarter. Stay protected.</title>
+    <script>
+      (() => {
+        const storageKey = 'cartguard:theme';
+        const migrationKey = 'cartguard:theme:light-default-v1';
+        let preference = null;
+        try {
+          preference = localStorage.getItem(storageKey);
+          if (localStorage.getItem(migrationKey) !== '1') {
+            if (preference === 'dark') {
+              preference = 'light';
+              localStorage.setItem(storageKey, preference);
+            }
+            localStorage.setItem(migrationKey, '1');
+          }
+        } catch {
+          // Start in light mode when browser storage is unavailable.
+        }
+        const theme = preference === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#0b1220' : '#edf2f8');
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,7 +36,6 @@
     />
   </head>
   <body>
-    <!-- Built with Arc Studio — https://studio.arc.io -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

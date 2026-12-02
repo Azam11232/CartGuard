@@ -21,7 +21,7 @@ export function ProductGallery({ product, dimmed }: { product: Product; dimmed?:
   return (
     <div>
       <div className="neu-well p-2.5 sm:p-3">
-        <div className={cx('relative aspect-[4/3] overflow-hidden rounded-[18px] bg-white', dimmed && 'opacity-60 grayscale')}>
+        <div className={cx('relative aspect-[4/3] overflow-hidden rounded-[18px] bg-surface', dimmed && 'opacity-60 grayscale')}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={view}

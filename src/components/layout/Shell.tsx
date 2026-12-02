@@ -8,6 +8,7 @@ import { money } from '@/lib/format'
 import { Wordmark } from '@/components/ui/bits'
 import { AnimatedNumber, DUR, EASE, PageTransition } from '@/components/ui/motion'
 import { DemoTag, cx } from '@/components/ui/primitives'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { NavPill } from './NavPill'
 import { NAV, isActivePath, type NavItem } from './nav'
 
@@ -46,7 +47,7 @@ function SideLink({ item, active, count }: { item: NavItem; active: boolean; cou
         <span
           className={cx(
             'tnum relative ml-auto flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold transition-colors duration-200',
-            active ? 'bg-white text-accent' : item.badge === 'approvals' ? 'bg-[#F2C879] text-navy' : 'bg-white/15 text-white',
+            active ? 'bg-white text-[#3454CB]' : item.badge === 'approvals' ? 'bg-[#F2C879] text-navy' : 'bg-white/15 text-white',
           )}
         >
           {count}
@@ -106,10 +107,7 @@ function Sidebar() {
       transition={{ duration: DUR.slow, ease: EASE }}
       className="fixed inset-y-0 left-0 z-30 hidden w-[292px] p-4 lg:block"
     >
-      <div
-        className="flex h-full flex-col rounded-card p-5 shadow-[10px_10px_26px_rgba(27,41,66,0.3),-6px_-6px_16px_rgba(255,255,255,0.9),inset_1px_0_0_rgba(130,160,255,0.22),inset_0_1px_0_rgba(255,255,255,0.08)]"
-        style={{ backgroundImage: 'linear-gradient(165deg, #243754 0%, #1B2942 50%, #17233A 100%)' }}
-      >
+      <div className="cg-sidebar flex h-full flex-col rounded-card p-5">
         <Link to="/" aria-label="CartGuard home" className="rounded-ctl px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-[#9DB2FF]">
           <Wordmark onDark />
         </Link>
@@ -150,10 +148,15 @@ function MobileBar() {
         <Wordmark />
       </Link>
       <div className="flex items-center gap-3">
+        <ThemeToggle />
         <DemoTag className="hidden min-[400px]:inline-flex" />
         <Link to="/cart" aria-label={`Cart, ${badges.cart} items`} className="neu-icon-btn relative">
           <ShoppingCart className="h-[18px] w-[18px]" aria-hidden />
-          {badges.cart > 0 && <span className="tnum absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">{badges.cart}</span>}
+          {badges.cart > 0 && (
+            <span className="tnum absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-solid px-1 text-[11px] font-bold text-white">
+              {badges.cart}
+            </span>
+          )}
         </Link>
       </div>
     </header>
@@ -232,7 +235,7 @@ function MobileNav() {
                     >
                       <item.icon className={cx('h-5 w-5', !active && 'text-accent')} strokeWidth={1.9} aria-hidden />
                       <span className="leading-tight">{item.label}</span>
-                      {count > 0 && <span className={cx('tnum absolute right-3 top-3 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold', active ? 'bg-white text-accent' : 'bg-accent text-white')}>{count}</span>}
+                      {count > 0 && <span className={cx('tnum absolute right-3 top-3 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold', active ? 'bg-white text-[#3454CB]' : 'bg-accent-solid text-white')}>{count}</span>}
                     </Link>
                   )
                 })}
@@ -243,7 +246,7 @@ function MobileNav() {
       </AnimatePresence>
 
       <nav aria-label="Mobile" className="fixed inset-x-3 bottom-3 z-50 lg:hidden">
-        <div className="flex items-stretch gap-1 rounded-[24px] bg-surface p-1.5 shadow-[-6px_-6px_14px_rgba(255,255,255,0.95),8px_8px_22px_rgba(147,163,186,0.45),inset_0_0_0_1px_rgba(255,255,255,0.8)]">
+        <div className="cg-mobile-nav flex items-stretch gap-1 rounded-[24px] bg-surface p-1.5">
           {BOTTOM.map((b) => {
             const active = activeKey === b.to
             const count = b.to === '/cart' ? badges.cart : 0
@@ -252,7 +255,7 @@ function MobileNav() {
                 {active && <NavPill layoutId="tab-pill" radius="rounded-[18px]" />}
                 <b.icon className="relative h-5 w-5" strokeWidth={1.9} aria-hidden />
                 <span className="relative">{b.label}</span>
-                {count > 0 && <span className={cx('tnum absolute right-[18%] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold', active ? 'bg-white text-accent' : 'bg-accent text-white')}>{count}</span>}
+                {count > 0 && <span className={cx('tnum absolute right-[18%] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold', active ? 'bg-white text-[#3454CB]' : 'bg-accent-solid text-white')}>{count}</span>}
               </Link>
             )
           })}
@@ -276,6 +279,10 @@ export function Shell({ children }: { children: ReactNode }) {
       <MobileBar />
       <main className="px-4 pb-32 pt-3 sm:px-6 lg:ml-[292px] lg:px-10 lg:pb-16 lg:pt-10">
         <div className="mx-auto w-full max-w-[1120px]">
+          <header className="mb-5 hidden items-center justify-between lg:flex">
+            <DemoTag />
+            <ThemeToggle />
+          </header>
           <PageTransition routeKey={path}>{children}</PageTransition>
         </div>
       </main>

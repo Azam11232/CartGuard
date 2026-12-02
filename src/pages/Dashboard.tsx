@@ -46,7 +46,7 @@ function Lifecycle({ stages }: { stages: Stage[] }) {
               )}
             >
               <s.icon className="h-6 w-6" aria-hidden />
-              {on && <span className="tnum absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-white shadow-raised-xs">{s.count}</span>}
+              {on && <span className="tnum absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-accent-solid px-1 text-xs font-bold text-white shadow-raised-xs">{s.count}</span>}
             </span>
             <p className={cx('mt-3 text-[13px] font-semibold leading-tight', on ? 'text-ink' : 'text-ink-3')}>{s.label}</p>
             <p className="tnum text-xs text-ink-3">Step {i + 1}</p>

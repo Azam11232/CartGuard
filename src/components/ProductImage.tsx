@@ -36,7 +36,7 @@ export function ProductImage({ productId, title, art, tone, className, hoverZoom
   }
 
   return (
-    <div className={cx('relative h-full w-full overflow-hidden bg-white', state === 'loading' && 'cg-shimmer', className)}>
+    <div className={cx('relative h-full w-full overflow-hidden bg-surface', state === 'loading' && 'cg-shimmer', className)}>
       <div className={cx('h-full w-full', hoverZoom && 'transition-transform duration-500 ease-out group-hover:scale-[1.05]')}>
         <img
           src={photo.src}

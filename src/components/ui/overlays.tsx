@@ -24,7 +24,7 @@ export function Tooltip({ label, children, side = 'top' }: { label: string; chil
             exit={{ opacity: 0 }}
             transition={{ duration: DUR.fast, ease: EASE }}
             className={cx(
-              'pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-navy px-2.5 py-1.5 text-xs font-medium text-white shadow-[0_6px_16px_-4px_rgba(27,41,66,0.5)]',
+              'pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-navy px-2.5 py-1.5 text-xs font-medium text-white shadow-raised-lg',
               side === 'top' ? 'bottom-[calc(100%+8px)]' : 'top-[calc(100%+8px)]',
             )}
           >
@@ -178,7 +178,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
       footer={
         <>
           <Button onClick={onCancel}>{cancelLabel}</Button>
-          <Button variant={tone === 'danger' ? 'default' : 'primary'} className={tone === 'danger' ? '!bg-danger !text-white !shadow-[4px_5px_12px_rgba(206,82,96,0.4)] hover:!bg-[#c14654]' : undefined} onClick={onConfirm}>
+          <Button variant={tone === 'danger' ? 'default' : 'primary'} className={tone === 'danger' ? '!bg-danger-solid !text-white !shadow-raised hover:!bg-danger-solid/90' : undefined} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>

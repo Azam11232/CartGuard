@@ -12,7 +12,7 @@ import type { Product } from '@/types'
 function Row({ label, items, differs, children }: { label: string; items: Product[]; differs?: boolean; children: (p: Product) => ReactNode }) {
   return (
     <tr className={cx(differs && 'bg-accent/[0.05]')}>
-      <th scope="row" className={cx('sticky left-0 z-10 w-[120px] rounded-l-ctl px-3 py-3.5 text-left align-top text-[13px] font-semibold text-ink-3', differs ? 'bg-[#e9eefa]' : 'bg-surface')}>
+      <th scope="row" className={cx('sticky left-0 z-10 w-[120px] rounded-l-ctl px-3 py-3.5 text-left align-top text-[13px] font-semibold text-ink-3', differs ? 'bg-accent/10' : 'bg-surface')}>
         <span className="flex items-center gap-1.5">
           {differs && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-label="Differs between products" />}
           {label}
