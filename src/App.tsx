@@ -17,6 +17,8 @@ import Tracking from '@/pages/Tracking'
 import Wallet from '@/pages/Wallet'
 import Activity from '@/pages/Activity'
 import Settings from '@/pages/Settings'
+import SellerDashboard from '@/pages/SellerDashboard'
+import SellerProductForm from '@/pages/SellerProductForm'
 
 const TITLES: Array<[string, string]> = [
   ['/shop', 'Smart Shop'],
@@ -28,6 +30,7 @@ const TITLES: Array<[string, string]> = [
   ['/wallet', 'Wallet & Protection'],
   ['/activity', 'Activity History'],
   ['/settings', 'Settings'],
+  ['/seller', 'Seller Dashboard'],
 ]
 
 function Routes(): ReactNode {
@@ -48,7 +51,11 @@ function Routes(): ReactNode {
   if (path === '/wallet') return <Wallet />
   if (path === '/activity') return <Activity />
   if (path === '/settings') return <Settings />
+  if (path === '/seller') return <SellerDashboard />
+  if (path === '/seller/products/new') return <SellerProductForm />
 
+  const sellerProduct = matchPath('/seller/products/:id', path)
+  if (sellerProduct) return <SellerProductForm listingId={sellerProduct.id} key={sellerProduct.id} />
   const product = matchPath('/shop/:id', path)
   if (product) return <ProductDetail key={product.id} id={product.id} />
   const approval = matchPath('/approvals/:id', path)

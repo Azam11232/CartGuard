@@ -5,11 +5,12 @@ import type { Product } from '@/types'
 import { Link } from '@/lib/router'
 import { Tooltip } from '@/components/ui/overlays'
 import { money } from '@/lib/format'
-import { categoryLabel, getMerchant } from '@/data/products'
+import { categoryLabel } from '@/data/products'
+import { catalogMerchant } from '@/data/catalog'
 import { useStore } from '@/store/AppStore'
 import { ProductImage, productImageProps } from './ProductImage'
 import { AvailabilityBadge, Rating } from './ui/bits'
-import { cx } from './ui/primitives'
+import { Badge, cx } from './ui/primitives'
 
 export function ProductCard({ product, className }: { product: Product; className?: string }) {
   const { state, actions } = useStore()
@@ -17,6 +18,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
   const timer = useRef<number>()
   const comparing = state.compare.includes(product.id)
   const inCart = state.cart.find((l) => l.productId === product.id)
+  const merchant = catalogMerchant(product.merchantId, state.marketplace.seller)
   const out = product.availability === 'out_of_stock'
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -62,13 +64,13 @@ export function ProductCard({ product, className }: { product: Product; classNam
           </Link>
         </h3>
         <p className="mt-1 flex items-center gap-1.5 text-[13px] text-ink-3">
-          {getMerchant(product.merchantId).name}
+          {merchant.name}
           <span aria-hidden>·</span>
           <Truck className="h-3.5 w-3.5" aria-hidden />
           {product.deliveryDays} days
         </p>
         <div className="mt-2.5">
-          <Rating value={product.rating} reviews={product.reviews} />
+          {product.listingSource ? <Badge tone="neutral">Demo marketplace listing · new</Badge> : <Rating value={product.rating} reviews={product.reviews} />}
         </div>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">

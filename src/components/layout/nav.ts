@@ -6,7 +6,7 @@ export interface NavItem {
   label: string
   icon: LucideIcon
   badge?: 'cart' | 'approvals'
-  group: 'Shop' | 'Protection' | 'Account'
+  group: 'Shop' | 'Seller' | 'Protection' | 'Account'
 }
 
 export const NAV: NavItem[] = [
@@ -14,6 +14,7 @@ export const NAV: NavItem[] = [
   { to: '/shop', label: 'Smart Shop', icon: ShoppingBag, group: 'Shop' },
   { to: '/compare', label: 'Compare', icon: Scale, group: 'Shop' },
   { to: '/cart', label: 'Cart', icon: ShoppingCart, badge: 'cart', group: 'Shop' },
+  { to: '/seller', label: 'Seller Dashboard', icon: ShoppingBag, group: 'Seller' },
   { to: '/approvals', label: 'Approvals', icon: ClipboardCheck, badge: 'approvals', group: 'Protection' },
   { to: '/orders', label: 'Protected Orders', icon: ShieldCheck, group: 'Protection' },
   { to: '/tracking', label: 'Order Tracking', icon: Truck, group: 'Protection' },

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PackageSearch, Scale, Search, SlidersHorizontal, X } from 'lucide-react'
-import { CATEGORIES, PRODUCTS, categoryLabel } from '@/data/products'
+import { CATEGORIES, categoryLabel } from '@/data/products'
+import { catalogProducts } from '@/data/catalog'
 import type { CategoryId } from '@/types'
 import { money } from '@/lib/format'
 import { Link } from '@/lib/router'
@@ -25,6 +26,7 @@ const SORTS: Array<{ value: Sort; label: string }> = [
 
 export default function SmartShop() {
   const { state } = useStore()
+  const catalog = useMemo(() => catalogProducts(state.marketplace), [state.marketplace])
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryId | 'all'>('all')
   const [maxPrice, setMaxPrice] = useState<number | null>(null)
@@ -33,7 +35,7 @@ export default function SmartShop() {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const list = PRODUCTS.filter((p) => {
+    const list = catalog.filter((p) => {
       if (category !== 'all' && p.category !== category) return false
       if (maxPrice !== null && p.price > maxPrice) return false
       if (!q) return true
@@ -44,7 +46,7 @@ export default function SmartShop() {
     if (sort === 'price-desc') sorted.sort((a, b) => b.price - a.price)
     if (sort === 'rating') sorted.sort((a, b) => b.rating - a.rating)
     return sorted
-  }, [query, category, maxPrice, sort])
+  }, [catalog, query, category, maxPrice, sort])
 
   const filtered = query || category !== 'all' || maxPrice !== null || sort !== 'featured'
   const reset = () => {
@@ -145,7 +147,7 @@ export default function SmartShop() {
 
         <div className="mb-4 mt-6 flex flex-wrap items-center gap-x-4 gap-y-3" aria-live="polite">
           <p className="text-sm text-ink-3">
-            Showing <span className="tnum font-semibold text-ink">{results.length}</span> of {PRODUCTS.length} products
+            Showing <span className="tnum font-semibold text-ink">{results.length}</span> of {catalog.length} products
           </p>
           <div className="flex flex-1 flex-wrap items-center gap-2">
             <AnimatePresence initial={false}>

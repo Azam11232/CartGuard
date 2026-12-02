@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, MapPin, PackageSearch, Plus, Scale, ShieldCheck, Store, Truck } from 'lucide-react'
-import { PRODUCTS, categoryLabel, getMerchant, getProduct } from '@/data/products'
+import { categoryLabel } from '@/data/products'
+import { catalogMerchant, catalogProducts } from '@/data/catalog'
 import { money } from '@/lib/format'
 import { Link, useRouter } from '@/lib/router'
 import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, deliveryFeeFor } from '@/logic/approvals'
@@ -13,7 +14,8 @@ import { Badge, Button, Card, EmptyState, Notice, SectionTitle } from '@/compone
 export default function ProductDetail({ id }: { id: string }) {
   const { state, wallet, actions } = useStore()
   const { navigate } = useRouter()
-  const product = getProduct(id)
+  const catalog = catalogProducts(state.marketplace)
+  const product = catalog.find((item) => item.id === id)
 
   if (!product) {
     return (
@@ -30,7 +32,7 @@ export default function ProductDetail({ id }: { id: string }) {
     )
   }
 
-  const merchant = getMerchant(product.merchantId)
+  const merchant = catalogMerchant(product.merchantId, state.marketplace.seller)
   const out = product.availability === 'out_of_stock'
   const total = product.price + deliveryFeeFor(product.price)
   const limit = state.settings.spendingLimit
@@ -38,7 +40,7 @@ export default function ProductDetail({ id }: { id: string }) {
   const withinLimit = total <= limit
   const affordable = total <= wallet.available
   const comparing = state.compare.includes(product.id)
-  const related = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3)
+  const related = catalog.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3)
 
   const buyNow = () => {
     const approvalId = actions.requestPurchase(product.id)
@@ -68,7 +70,7 @@ export default function ProductDetail({ id }: { id: string }) {
           </div>
           <h1 className="mt-3 font-display text-[30px] font-semibold leading-tight text-ink sm:text-[36px]">{product.title}</h1>
           <div className="mt-3">
-            <Rating value={product.rating} reviews={product.reviews} />
+            {product.listingSource ? <Badge tone="neutral">New demo marketplace listing · no reviews yet</Badge> : <Rating value={product.rating} reviews={product.reviews} />}
           </div>
           <div className="neu-well mt-5 flex flex-wrap items-end justify-between gap-4 p-5">
             <div>
@@ -141,7 +143,7 @@ export default function ProductDetail({ id }: { id: string }) {
             </div>
             <p className="mt-3 text-sm text-ink-3">{merchant.blurb}</p>
             <div className="mt-3">
-              <Rating value={merchant.rating} />
+              {product.listingSource ? <p className="text-sm text-ink-3">Demo seller profile · not rated</p> : <Rating value={merchant.rating} />}
             </div>
           </Card>
           <Notice icon={ShieldCheck} tone="success">

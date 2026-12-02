@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { AppState, ApprovalSource, OrderStatus, Settings } from '@/types'
+import type { AppState, ApprovalSource, DemoSellerProfile, MarketplaceListing, MarketplaceMode, OrderStatus, Settings } from '@/types'
 import type { WalletSummary } from '@/logic/wallet'
 
 export interface Result {
@@ -29,6 +29,10 @@ export interface Store {
     ask: (query: string) => Promise<void>
     clearChat: () => void
     updateSettings: (patch: Partial<Settings>) => void
+    setMarketplaceMode: (mode: MarketplaceMode) => void
+    updateSellerProfile: (patch: Partial<Pick<DemoSellerProfile, 'name' | 'city' | 'blurb'>>) => void
+    saveMarketplaceListing: (listing: MarketplaceListing) => Result
+    deleteMarketplaceListing: (id: string) => Result
     topUp: (amount: number) => void
     resetToSample: () => void
     startFresh: () => void

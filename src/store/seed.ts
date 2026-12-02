@@ -1,4 +1,6 @@
 import type { AppState } from '@/types'
+import { createMarketplaceState } from '@/data/catalog'
+import type { MarketplaceState } from '@/types'
 import { buildApprovals } from '@/logic/approvals'
 import { orderIdFor } from '@/logic/orders'
 import { makeDemoReceipt } from '@/services/payment'
@@ -10,6 +12,7 @@ export function emptyState(): AppState {
     version: 1,
     settings: { displayName: '', spendingLimit: DEFAULT_LIMIT },
     wallet: { balance: DEMO_START_BALANCE },
+    marketplace: createMarketplaceState(),
     cart: [],
     compare: [],
     approvals: [],
@@ -58,9 +61,11 @@ export function sampleState(now = Date.now()): AppState {
   return s
 }
 
-export function isValidState(v: unknown): v is AppState {
+type PersistedState = Omit<AppState, 'marketplace'> & { marketplace?: unknown }
+
+export function isValidState(v: unknown): v is PersistedState {
   if (!v || typeof v !== 'object') return false
-  const s = v as Partial<AppState>
+  const s = v as Partial<PersistedState>
   return (
     s.version === 1 &&
     !!s.settings &&
@@ -72,5 +77,41 @@ export function isValidState(v: unknown): v is AppState {
     Array.isArray(s.activity) &&
     Array.isArray(s.compare) &&
     Array.isArray(s.chat)
+  )
+}
+
+const isStringPair = (value: unknown): value is [string, string] =>
+  Array.isArray(value) && value.length === 2 && typeof value[0] === 'string' && typeof value[1] === 'string'
+
+export function isValidMarketplaceState(value: unknown): value is MarketplaceState {
+  if (!value || typeof value !== 'object') return false
+  const marketplace = value as Partial<MarketplaceState>
+  const seller = marketplace.seller
+  return (
+    (marketplace.mode === 'buyer' || marketplace.mode === 'seller') &&
+    !!seller &&
+    typeof seller.id === 'string' &&
+    typeof seller.name === 'string' &&
+    typeof seller.city === 'string' &&
+    typeof seller.since === 'number' &&
+    typeof seller.blurb === 'string' &&
+    Array.isArray(marketplace.listings) &&
+    marketplace.listings.every(
+      (listing) =>
+        !!listing &&
+        typeof listing.id === 'string' &&
+        typeof listing.title === 'string' &&
+        ['audio', 'wearables', 'computing', 'home', 'fashion', 'fitness'].includes(listing.category) &&
+        typeof listing.description === 'string' &&
+        typeof listing.price === 'number' &&
+        Number.isFinite(listing.price) &&
+        Number.isInteger(listing.stock) &&
+        listing.stock >= 0 &&
+        Array.isArray(listing.specs) &&
+        listing.specs.every(isStringPair) &&
+        typeof listing.image === 'string' &&
+        typeof listing.createdAt === 'number' &&
+        typeof listing.updatedAt === 'number',
+    )
   )
 }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertTriangle, ArrowRight, Minus, Plus, ShieldCheck, ShoppingCart, Store, Trash2, Truck } from 'lucide-react'
-import { getMerchant } from '@/data/products'
+import { catalogMerchant, catalogProducts } from '@/data/catalog'
 import { money, plural } from '@/lib/format'
 import { Link, useRouter } from '@/lib/router'
 import { MAX_QTY, resolveCart, type ResolvedLine } from '@/logic/cart'
@@ -16,9 +16,13 @@ export default function Cart() {
   const { state, wallet, actions } = useStore()
   const { navigate } = useRouter()
   const [confirmClear, setConfirmClear] = useState(false)
-  const lines = resolveCart(state.cart)
+  const catalog = useMemo(() => catalogProducts(state.marketplace), [state.marketplace])
+  const lines = resolveCart(state.cart, catalog)
 
-  const groups = useMemo(() => buildApprovals(state.cart, { source: 'cart', budget: null, now: 0, nonce: 'PREVIEW' }), [state.cart])
+  const groups = useMemo(
+    () => buildApprovals(state.cart, { source: 'cart', budget: null, now: 0, nonce: 'PREVIEW', catalog, seller: state.marketplace.seller }),
+    [catalog, state.cart, state.marketplace.seller],
+  )
   const merchantMap = new Map<string, ResolvedLine[]>()
   for (const l of lines) merchantMap.set(l.product.merchantId, [...(merchantMap.get(l.product.merchantId) ?? []), l])
   const byMerchant = [...merchantMap.entries()]
@@ -71,7 +75,7 @@ export default function Cart() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_370px]">
         <div className="space-y-6">
           {byMerchant.map(([merchantId, merchantLines]) => {
-            const merchant = getMerchant(merchantId)
+            const merchant = catalogMerchant(merchantId, state.marketplace.seller)
             const group = groups.find((g) => g.merchantId === merchantId)
             const toFree = group ? Math.max(0, FREE_DELIVERY_THRESHOLD - group.subtotal) : 0
             return (

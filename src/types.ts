@@ -49,6 +49,36 @@ export interface Product {
   art: ArtKind
   tone: string
   photo?: ProductPhoto
+  listingSource?: 'marketplace-demo'
+}
+
+export type MarketplaceMode = 'buyer' | 'seller'
+
+export interface DemoSellerProfile {
+  id: string
+  name: string
+  city: string
+  since: number
+  blurb: string
+}
+
+export interface MarketplaceListing {
+  id: string
+  title: string
+  category: CategoryId
+  description: string
+  price: number
+  stock: number
+  specs: Array<[string, string]>
+  image: string
+  createdAt: number
+  updatedAt: number
+}
+
+export interface MarketplaceState {
+  mode: MarketplaceMode
+  seller: DemoSellerProfile
+  listings: MarketplaceListing[]
 }
 
 export interface CartLine {
@@ -162,6 +192,7 @@ export interface AppState {
   version: 1
   settings: Settings
   wallet: { balance: number }
+  marketplace: MarketplaceState
   cart: CartLine[]
   compare: string[]
   approvals: Approval[]
