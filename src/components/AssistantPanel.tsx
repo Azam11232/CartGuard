@@ -103,7 +103,7 @@ export function AssistantPanel({ className }: { className?: string }) {
     <section aria-label="Smart Shopping Assistant" className={cx('neu-card p-5 sm:p-6', className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-white shadow-accent">
+          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-solid text-white shadow-accent">
             <Sparkles className="h-5 w-5" aria-hidden />
           </span>
           <div>
@@ -163,7 +163,7 @@ export function AssistantPanel({ className }: { className?: string }) {
               {state.chat.map((m) =>
                 m.role === 'user' ? (
                   <motion.div key={m.id} className="flex justify-end" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}>
-                    <p className="max-w-[88%] rounded-[18px] rounded-br-md bg-accent px-4 py-2.5 text-sm text-white shadow-accent">{m.text}</p>
+                    <p className="max-w-[88%] rounded-[18px] rounded-br-md bg-accent-solid px-4 py-2.5 text-sm text-white shadow-accent">{m.text}</p>
                   </motion.div>
                 ) : (
                   <motion.div key={m.id} className="space-y-3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: EASE }}>

@@ -1,24 +1,27 @@
 # CartGuard
 
-An AI-assisted shopping demo that helps you find products within your budget, approve every purchase explicitly, and keep your payment protected until delivery is confirmed. Everything runs in demo mode: no real money, payment gateway, wallet or blockchain is involved.
-
-Built with [Arc Studio](https://studio.arc.io)
+CartGuard is a client-side shopping and purchase-protection prototype. It demonstrates assistant-led product discovery, explicit purchase approval with budget checks, simulated payment reservation, order tracking, delivery release and refunds.
 
 ## Features
 
-- Smart Shop with search, categories, budget filters, sorting and a shopping assistant that recommends products and explains why
-- Product details, side-by-side comparison and a shopping cart
-- Purchase approvals with spending-limit and budget checks
-- Simulated payment protection: reserved until delivery, then released or refunded
-- Order tracking with a timeline and simulation controls
-- Demo wallet, activity history with filters, and settings
-- Real product photography, premium tactile neumorphic interface and subtle motion (respects reduced-motion settings)
-- Active-filter chips, animated dropdowns, product gallery views, confirmation dialogs and contextual order guidance
-- All data is saved in your browser
+- Smart Shop with search, categories, budget filters and sorting, plus a local shopping assistant
+- Product details, side-by-side comparison, product gallery and shopping cart
+- Purchase approvals with spending-limit and available-balance checks
+- Demo payment reservation followed by simulated release on delivery or refund on cancellation/failure
+- Order tracking, demo wallet, activity history and settings
+- Light and dark themes, persisted in the browser and initialized from the system preference
+- Responsive premium neumorphic interface with reduced-motion support
+- Cart, orders, settings and related demo state persisted in browser localStorage
+
+## Demo-mode limitations
+
+All prices and balances are illustrative INR values. Payment reservation, release, refunds and delivery updates are simulated locally; no real funds move. The app does not connect to a payment gateway, wallet, blockchain, backend or delivery provider. Data stays in the current browser profile and is not synchronized. Rialo is an unimplemented future integration boundary; no Rialo endpoint, SDK or contract is configured.
+
+The separate `contracts/` directory contains generic Foundry CREATE2 utilities. These contracts are not used by the shopping app and are not deployed by it.
 
 ## Tech stack
 
-React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, lucide-react, sonner.
+React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, lucide-react and Sonner.
 
 ## Development
 
@@ -26,14 +29,18 @@ Prerequisites: [Bun](https://bun.sh).
 
 ```bash
 bun install
-bun run dev        # start the dev server on port 5173
+bun run dev        # start the development server
 bun run check      # lint and typecheck
+bun run build      # production build
 ```
 
-### Environment variables
+Foundry is only needed for the standalone Solidity utilities:
 
-None.
+```bash
+bun run contracts:build
+bun run contracts:test
+```
 
-## Image credits
+## Product photos
 
-Product photos in `public/products` are from [Pexels](https://www.pexels.com) and used under the Pexels License. Each file's source page is listed in `src/data/photos.ts`. The photos show real devices, so a brand mark may be visible on some of them; the products in the catalog are fictional.
+Product photos in `public/products` are from [Pexels](https://www.pexels.com) and used under the Pexels License. Each file's source page is listed in `src/data/photos.ts`. The photos show real devices, while the products in the catalog are fictional.

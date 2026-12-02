@@ -180,9 +180,9 @@ export function StepDot({ state }: { state: 'done' | 'current' | 'upcoming' | 'f
       className={cx(
         'relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
         state === 'upcoming' ? 'bg-well shadow-inset-sm' : 'shadow-raised-sm',
-        state === 'done' && 'bg-success text-white',
+        state === 'done' && 'bg-success-solid text-white',
         state === 'current' && 'bg-surface text-accent',
-        state === 'failed' && 'bg-danger text-white',
+        state === 'failed' && 'bg-danger-solid text-white',
       )}
     >
       {state === 'done' && <Check className="h-[18px] w-[18px]" aria-hidden />}

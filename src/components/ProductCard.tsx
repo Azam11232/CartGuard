@@ -46,7 +46,7 @@ export function ProductCard({ product, className }: { product: Product; classNam
               onClick={() => actions.toggleCompare(product.id)}
               aria-pressed={comparing}
               aria-label={comparing ? `Remove ${product.title} from comparison` : `Compare ${product.title}`}
-              className={cx('neu-icon-btn !h-10 !w-10 transition-colors', comparing && '!bg-accent !text-white')}
+              className={cx('neu-icon-btn !h-10 !w-10 transition-colors', comparing && '!bg-accent-solid !text-white')}
             >
               {comparing ? <Check className="h-[18px] w-[18px]" aria-hidden /> : <Scale className="h-[18px] w-[18px]" aria-hidden />}
             </button>

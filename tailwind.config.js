@@ -8,20 +8,30 @@ export default {
   theme: {
     extend: {
       colors: {
-        page: '#EDF2F8', // application background
-        surface: '#F5F8FC', // raised surfaces
-        well: '#E6ECF4', // recessed surfaces
-        navy: { DEFAULT: '#1B2942', 2: '#22344F', 3: '#2B4066' }, // sidebar family
-        ink: '#17243A',
-        'ink-2': '#63738A',
-        'ink-3': '#4A5A72',
-        accent: { DEFAULT: '#4263DF', hover: '#3454CB' },
-        success: '#168765',
-        warning: '#C68B29',
-        danger: '#CE5260',
-        'success-ink': '#127556',
-        'warning-ink': '#8F6414',
-        'danger-ink': '#B23B49',
+        page: 'rgb(var(--cg-page) / <alpha-value>)',
+        surface: 'rgb(var(--cg-surface) / <alpha-value>)',
+        well: 'rgb(var(--cg-well) / <alpha-value>)',
+        navy: {
+          DEFAULT: 'rgb(var(--cg-navy) / <alpha-value>)',
+          2: 'rgb(var(--cg-navy-2) / <alpha-value>)',
+          3: 'rgb(var(--cg-navy-3) / <alpha-value>)',
+        },
+        ink: 'rgb(var(--cg-ink) / <alpha-value>)',
+        'ink-2': 'rgb(var(--cg-ink-2) / <alpha-value>)',
+        'ink-3': 'rgb(var(--cg-ink-3) / <alpha-value>)',
+        accent: {
+          DEFAULT: 'rgb(var(--cg-accent) / <alpha-value>)',
+          hover: 'rgb(var(--cg-accent-hover) / <alpha-value>)',
+          solid: 'rgb(var(--cg-accent-solid) / <alpha-value>)',
+        },
+        success: 'rgb(var(--cg-success) / <alpha-value>)',
+        'success-solid': 'rgb(var(--cg-success-solid) / <alpha-value>)',
+        warning: 'rgb(var(--cg-warning) / <alpha-value>)',
+        danger: 'rgb(var(--cg-danger) / <alpha-value>)',
+        'danger-solid': 'rgb(var(--cg-danger-solid) / <alpha-value>)',
+        'success-ink': 'rgb(var(--cg-success-ink) / <alpha-value>)',
+        'warning-ink': 'rgb(var(--cg-warning-ink) / <alpha-value>)',
+        'danger-ink': 'rgb(var(--cg-danger-ink) / <alpha-value>)',
       },
       borderRadius: {
         card: '24px',
@@ -32,17 +42,19 @@ export default {
         body: ['"DM Sans"', 'ui-sans-serif', 'sans-serif'],
       },
       boxShadow: {
-        // Raised: dual shadow plus a hairline highlight that separates the surface from the page
-        raised: '-6px -6px 14px rgba(255,255,255,0.95), 7px 7px 18px rgba(147,163,186,0.34), inset 0 0 0 1px rgba(255,255,255,0.7)',
-        'raised-lg': '-8px -8px 18px rgba(255,255,255,0.98), 10px 10px 24px rgba(147,163,186,0.4), inset 0 0 0 1px rgba(255,255,255,0.8)',
-        'raised-sm': '-4px -4px 10px rgba(255,255,255,0.95), 5px 5px 12px rgba(147,163,186,0.32), inset 0 0 0 1px rgba(255,255,255,0.65)',
-        'raised-xs': '-2px -2px 6px rgba(255,255,255,0.95), 3px 3px 7px rgba(147,163,186,0.3)',
-        inset: 'inset 4px 4px 9px rgba(147,163,186,0.32), inset -4px -4px 9px rgba(255,255,255,0.9)',
-        'inset-sm': 'inset 2px 2px 5px rgba(147,163,186,0.32), inset -2px -2px 5px rgba(255,255,255,0.9)',
-        accent: '5px 6px 14px rgba(66,99,223,0.38), -3px -3px 9px rgba(255,255,255,0.9), inset 0 1px 0 rgba(255,255,255,0.22)',
-        'accent-lg': '6px 9px 20px rgba(66,99,223,0.46), -3px -3px 9px rgba(255,255,255,0.95), inset 0 1px 0 rgba(255,255,255,0.28)',
-        pill: '0 8px 18px -8px rgba(66,99,223,0.7), 0 0 0 1px rgba(143,166,255,0.28), inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -2px 0 rgba(15,30,100,0.22)',
-        'accent-pressed': 'inset 3px 3px 7px rgba(18,38,120,0.5), inset -2px -2px 5px rgba(120,150,245,0.45)',
+        raised: 'var(--cg-shadow-raised)',
+        'raised-lg': 'var(--cg-shadow-raised-lg)',
+        'raised-sm': 'var(--cg-shadow-raised-sm)',
+        'raised-xs': 'var(--cg-shadow-raised-xs)',
+        inset: 'var(--cg-shadow-inset)',
+        'inset-sm': 'var(--cg-shadow-inset-sm)',
+        accent: 'var(--cg-shadow-accent)',
+        'accent-lg': 'var(--cg-shadow-accent-lg)',
+        pill: 'var(--cg-shadow-pill)',
+        'accent-pressed': 'var(--cg-shadow-accent-pressed)',
+      },
+      borderColor: {
+        DEFAULT: 'rgb(var(--cg-border, 229 231 235) / <alpha-value>)',
       },
       keyframes: {
         spin: { to: { transform: 'rotate(360deg)' } },
