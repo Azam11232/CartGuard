@@ -8,7 +8,7 @@ CartGuard is a standalone, client-side shopping and purchase-protection demo. IN
 - `src/App.tsx` and `src/lib/router.tsx`: route table and lightweight path router.
 - `src/pages/`: Dashboard, Smart Shop, Compare, Cart, Approvals, Protected Orders, Tracking, Wallet, Activity and Settings.
 - `src/components/`: shared product, layout and UI components. `src/components/ui/` and `src/index.css` define the neumorphic design system and theme tokens.
-- `src/components/ThemeProvider.tsx`: system-aware light/dark theme, persisted under `cartguard:theme`; the inline bootstrap in `index.html` prevents a theme flash.
+- `src/components/ThemeProvider.tsx`: fresh visits default to Light Mode; the operating system theme preference does not determine the initial theme. Manually selected Light/Dark preferences are saved under `cartguard:theme` and persist across reloads; the inline bootstrap in `index.html` prevents a theme flash.
 - `src/lib/share.ts`: URL-path synchronization for the embedded preview; keep `installShareSync()` wired in `src/main.tsx`.
 - `src/store/`: reducer, sample state, provider and browser persistence (`cartguard:v1`).
 - `src/logic/`: shopping cart, approvals, budget validation, order lifecycle and demo wallet rules.

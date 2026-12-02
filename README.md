@@ -9,7 +9,8 @@ CartGuard is a client-side shopping and purchase-protection prototype. It demons
 - Purchase approvals with spending-limit and available-balance checks
 - Demo payment reservation followed by simulated release on delivery or refund on cancellation/failure
 - Order tracking, demo wallet, activity history and settings
-- Light and dark themes, persisted in the browser and initialized from the system preference
+- Fresh visits use Light Mode; the operating system theme preference does not determine the initial theme
+- Manually selected Light/Dark preferences are saved in the browser and persist across reloads
 - Responsive premium neumorphic interface with reduced-motion support
 - Cart, orders, settings and related demo state persisted in browser localStorage
 
