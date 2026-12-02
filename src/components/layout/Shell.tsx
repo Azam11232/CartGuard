@@ -1,13 +1,13 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { LayoutDashboard, MoreHorizontal, ShieldCheck, ShoppingBag, ShoppingCart, X } from 'lucide-react'
+import { LayoutDashboard, MoreHorizontal, ShieldCheck, ShoppingBag, ShoppingCart, Store, X } from 'lucide-react'
 import { Link, useRouter } from '@/lib/router'
 import { useStore } from '@/store/AppStore'
 import { cartCount } from '@/logic/cart'
 import { money } from '@/lib/format'
 import { Wordmark } from '@/components/ui/bits'
 import { AnimatedNumber, DUR, EASE, PageTransition } from '@/components/ui/motion'
-import { DemoTag, cx } from '@/components/ui/primitives'
+import { Button, DemoTag, cx } from '@/components/ui/primitives'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { NavPill } from './NavPill'
 import { NAV, isActivePath, type NavItem } from './nav'
@@ -18,6 +18,27 @@ function useBadges() {
     cart: cartCount(state.cart),
     approvals: state.approvals.filter((a) => a.status === 'pending').length,
   }
+}
+
+function MarketplaceModeControl() {
+  const { state, actions } = useStore()
+  const { path, navigate } = useRouter()
+  const sellerMode = state.marketplace.mode === 'seller'
+  return (
+    <Button
+      size="sm"
+      icon={sellerMode ? ShoppingBag : Store}
+      aria-label={sellerMode ? 'Switch to Demo Buyer mode' : 'Switch to Demo Seller mode'}
+      onClick={() => {
+        const mode = sellerMode ? 'buyer' : 'seller'
+        actions.setMarketplaceMode(mode)
+        if (mode === 'seller') navigate('/seller')
+        else if (path.startsWith('/seller')) navigate('/shop')
+      }}
+    >
+      {sellerMode ? 'Demo Buyer' : 'Demo Seller'}
+    </Button>
+  )
 }
 
 const formatMoney = (n: number) => money(n)
@@ -97,8 +118,10 @@ function WalletCard() {
 
 function Sidebar() {
   const { path } = useRouter()
+  const { state } = useStore()
   const badges = useBadges()
-  const groups = ['Shop', 'Protection', 'Account'] as const
+  const groups = state.marketplace.mode === 'seller' ? ['Shop', 'Seller', 'Protection', 'Account'] as const : ['Shop', 'Protection', 'Account'] as const
+  const nav = NAV.filter((item) => item.group !== 'Seller' || state.marketplace.mode === 'seller')
 
   return (
     <motion.aside
@@ -121,7 +144,7 @@ function Sidebar() {
                 {gi > 0 && <div className="mx-3 my-2 h-px bg-white/[0.08]" />}
                 <p className="px-3.5 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8FA1C4]">{g}</p>
                 <div className="space-y-0.5">
-                  {NAV.filter((n) => n.group === g).map((item) => (
+                  {nav.filter((n) => n.group === g).map((item) => (
                     <SideLink key={item.to} item={item} active={isActivePath(path, item.to)} count={item.badge ? badges[item.badge] : 0} />
                   ))}
                 </div>
@@ -148,6 +171,7 @@ function MobileBar() {
         <Wordmark />
       </Link>
       <div className="flex items-center gap-3">
+        <MarketplaceModeControl />
         <ThemeToggle />
         <DemoTag className="hidden min-[400px]:inline-flex" />
         <Link to="/cart" aria-label={`Cart, ${badges.cart} items`} className="neu-icon-btn relative">
@@ -172,7 +196,9 @@ const BOTTOM: Array<{ to: string; label: string; icon: typeof ShoppingBag }> = [
 
 function MobileNav() {
   const { path } = useRouter()
+  const { state } = useStore()
   const badges = useBadges()
+  const nav = NAV.filter((item) => item.group !== 'Seller' || state.marketplace.mode === 'seller')
   // The sheet is tied to the page it was opened on, so navigating closes it.
   const [openPath, setOpenPath] = useState<string | null>(null)
   const open = openPath === path
@@ -219,7 +245,7 @@ function MobileNav() {
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                {NAV.map((item) => {
+                {nav.map((item) => {
                   const active = isActivePath(path, item.to)
                   const count = item.badge ? badges[item.badge] : 0
                   return (
@@ -281,7 +307,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto w-full max-w-[1120px]">
           <header className="mb-5 hidden items-center justify-between lg:flex">
             <DemoTag />
-            <ThemeToggle />
+            <div className="flex items-center gap-3">
+              <MarketplaceModeControl />
+              <ThemeToggle />
+            </div>
           </header>
           <PageTransition routeKey={path}>{children}</PageTransition>
         </div>

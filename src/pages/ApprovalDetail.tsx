@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AlertTriangle, ArrowLeft, CalendarClock, CheckCircle2, ClipboardCheck, LockKeyhole, Store, Undo2, X } from 'lucide-react'
-import { getMerchant } from '@/data/products'
+import { catalogMerchant, catalogProducts } from '@/data/catalog'
 import { formatLongDate, money } from '@/lib/format'
 import { Link } from '@/lib/router'
 import { etaFor, validateApproval } from '@/logic/approvals'
@@ -30,6 +30,7 @@ export default function ApprovalDetail({ id }: { id: string }) {
   const [confirm, setConfirm] = useState<'reject' | 'cancel' | null>(null)
   const [lastConfirm, setLastConfirm] = useState<'reject' | 'cancel'>('reject')
   const approval = state.approvals.find((a) => a.id === id)
+  const catalog = catalogProducts(state.marketplace)
 
   if (!approval) {
     return (
@@ -46,11 +47,11 @@ export default function ApprovalDetail({ id }: { id: string }) {
     )
   }
 
-  const merchant = getMerchant(approval.merchantId)
+  const merchant = catalogMerchant(approval.merchantId, state.marketplace.seller)
   const pending = approval.status === 'pending'
   const working = busy.has(approval.id)
   const limit = state.settings.spendingLimit
-  const check = validateApproval(approval, { spendingLimit: limit, availableBalance: wallet.available }, money)
+  const check = validateApproval(approval, { spendingLimit: limit, availableBalance: wallet.available }, money, catalog)
   const pct = Math.min(100, Math.round((approval.total / check.ceiling) * 100))
   const over = approval.total > check.ceiling
 
@@ -111,7 +112,7 @@ export default function ApprovalDetail({ id }: { id: string }) {
             <div className="space-y-3">
               {approval.items.map((item) => (
                 <div key={item.productId} className="neu-well-sm flex items-center gap-4 p-3">
-                  <Thumb item={item} />
+                  <Thumb item={{ ...item, photo: catalog.find((product) => product.id === item.productId)?.photo }} />
                   <div className="min-w-0 flex-1">
                     <Link to={`/shop/${item.productId}`} className="neu-focus rounded-md font-display text-base font-semibold leading-snug text-ink hover:text-accent">
                       {item.title}

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import type { AppState } from '@/types'
-import { PRODUCTS, getProduct } from '@/data/products'
+import type { AppState, DemoSellerProfile, MarketplaceListing } from '@/types'
+import { PRODUCTS } from '@/data/products'
+import { catalogProducts, createMarketplaceState } from '@/data/catalog'
 import { money } from '@/lib/format'
 import { clearStorage, loadJson, saveJson } from '@/lib/storage'
 import { toggleCompare as toggleCompareIds } from '@/logic/cart'
@@ -10,22 +11,28 @@ import { canTransition, orderIdFor } from '@/logic/orders'
 import { walletSummary } from '@/logic/wallet'
 import { paymentService } from '@/services/payment'
 import { shoppingAssistant } from '@/services/assistant'
+import { MAX_LISTING_IMAGE_CHARS, MAX_MARKETPLACE_IMAGE_CHARS, marketplaceImageSize, validateListingImage } from '@/logic/marketplace'
 import { StoreContext, type Store } from './context'
 import { reducer } from './reducer'
-import { emptyState, isValidState, sampleState } from './seed'
+import { emptyState, isValidMarketplaceState, isValidState, sampleState } from './seed'
 
 const nonce = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`.toUpperCase()
 
 function init(): AppState {
   const saved = loadJson<unknown>()
   if (!isValidState(saved)) return sampleState()
+  const hydrated: AppState = {
+    ...saved,
+    marketplace: isValidMarketplaceState(saved.marketplace) ? saved.marketplace : createMarketplaceState(),
+  }
   // Earlier builds shipped a sample first name. Treat it as unset.
-  return saved.settings.displayName === 'Aarav' ? { ...saved, settings: { ...saved.settings, displayName: '' } } : saved
+  return hydrated.settings.displayName === 'Aarav' ? { ...hydrated, settings: { ...hydrated.settings, displayName: '' } } : hydrated
 }
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, init)
   const stateRef = useRef(state)
+  const persistedMarketplace = useRef(state.marketplace)
   useLayoutEffect(() => {
     stateRef.current = state
   }, [state])
@@ -34,7 +41,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const inflightRefunds = useRef(new Set<string>())
 
   useEffect(() => {
-    saveJson(state)
+    const saved = saveJson(state)
+    if (!saved && state.marketplace !== persistedMarketplace.current) {
+      toast.error('Marketplace changes could not be saved in this browser. Remove some listings or images and try again.')
+    }
+    persistedMarketplace.current = state.marketplace
   }, [state])
 
   const mark = useCallback((id: string, on: boolean) => {
@@ -70,7 +81,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   const actions = useMemo<Store['actions']>(() => {
     const requestPurchase: Store['actions']['requestPurchase'] = (productId, opts) => {
-      const product = getProduct(productId)
+      const current = stateRef.current
+      const catalog = catalogProducts(current.marketplace)
+      const product = catalog.find((item) => item.id === productId)
       if (!product) return null
       if (product.availability === 'out_of_stock') {
         toast.error(`${product.title} is out of stock.`)
@@ -81,6 +94,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         budget: opts?.budget ?? null,
         now: Date.now(),
         nonce: nonce(),
+        catalog,
+        seller: current.marketplace.seller,
       })
       dispatch({ type: 'approvals/create', approvals: [approval], fromCart: false })
       return approval.id
@@ -88,7 +103,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
     return {
       addToCart: (productId, qty = 1) => {
-        const product = getProduct(productId)
+        const catalog = catalogProducts(stateRef.current.marketplace)
+        const product = catalog.find((item) => item.id === productId)
         if (!product) return
         if (product.availability === 'out_of_stock') {
           toast.error(`${product.title} is out of stock.`)
@@ -111,9 +127,17 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       clearCompare: () => dispatch({ type: 'compare/set', ids: [] }),
       requestPurchase,
       checkoutCart: () => {
-        const cart = stateRef.current.cart
+        const current = stateRef.current
+        const cart = current.cart
         if (!cart.length) return []
-        const approvals = buildApprovals(cart, { source: 'cart', budget: null, now: Date.now(), nonce: nonce() })
+        const approvals = buildApprovals(cart, {
+          source: 'cart',
+          budget: null,
+          now: Date.now(),
+          nonce: nonce(),
+          catalog: catalogProducts(current.marketplace),
+          seller: current.marketplace.seller,
+        })
         dispatch({ type: 'approvals/create', approvals, fromCart: true })
         return approvals.map((a) => a.id)
       },
@@ -122,7 +146,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const s = stateRef.current
         const approval = s.approvals.find((a) => a.id === approvalId)
         if (!approval || approval.status !== 'pending') return { ok: false, error: 'This approval is no longer pending.' }
-        const check = validateApproval(approval, { spendingLimit: s.settings.spendingLimit, availableBalance: walletSummary(s).available }, money)
+        const check = validateApproval(
+          approval,
+          { spendingLimit: s.settings.spendingLimit, availableBalance: walletSummary(s).available },
+          money,
+          catalogProducts(s.marketplace),
+        )
         if (!check.ok) return { ok: false, error: check.issues[0].message }
 
         mark(approvalId, true)
@@ -133,6 +162,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
             latest.approvals.find((a) => a.id === approvalId) ?? approval,
             { spendingLimit: latest.settings.spendingLimit, availableBalance: walletSummary(latest).available },
             money,
+            catalogProducts(latest.marketplace),
           )
           if (!again.ok) return { ok: false, error: again.issues[0].message }
           dispatch({ type: 'approval/approve', id: approvalId, receipt, now: Date.now() })
@@ -184,7 +214,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'chat/add', message: { id: `u-${now}`, role: 'user', text, at: now } })
         setThinking(true)
         try {
-          const reply = await shoppingAssistant.respond(text, PRODUCTS)
+          const reply = await shoppingAssistant.respond(text, catalogProducts(stateRef.current.marketplace))
           dispatch({
             type: 'chat/add',
             message: { id: `a-${Date.now()}`, role: 'assistant', text: reply.text, budget: reply.budget, results: reply.results, at: Date.now() },
@@ -195,13 +225,50 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       },
       clearChat: () => dispatch({ type: 'chat/clear' }),
       updateSettings: (patch) => dispatch({ type: 'settings/update', patch }),
+      setMarketplaceMode: (mode) => dispatch({ type: 'marketplace/mode', mode }),
+      updateSellerProfile: (patch: Partial<Pick<DemoSellerProfile, 'name' | 'city' | 'blurb'>>) =>
+        dispatch({ type: 'marketplace/profile', patch }),
+      saveMarketplaceListing: (listing: MarketplaceListing) => {
+        const current = stateRef.current
+        const existing = current.marketplace.listings.find((item) => item.id === listing.id)
+        const issue = validateListingImage(listing.image)
+        if (issue) return { ok: false, error: issue }
+        if (!listing.title.trim() || !listing.description.trim() || !listing.specs.length) {
+          return { ok: false, error: 'Add a product name, description and at least one specification.' }
+        }
+        if (!Number.isInteger(listing.price) || listing.price <= 0 || !Number.isInteger(listing.stock) || listing.stock < 0) {
+          return { ok: false, error: 'Enter a whole-rupee price above zero and a non-negative whole-number stock.' }
+        }
+        if (!existing && PRODUCTS.some((product) => product.id === listing.id)) {
+          return { ok: false, error: 'This listing ID is already in use. Please try saving again.' }
+        }
+        const listings = existing
+          ? current.marketplace.listings.map((item) => (item.id === listing.id ? listing : item))
+          : [listing, ...current.marketplace.listings]
+        const imageSize = marketplaceImageSize(listings)
+        if (imageSize > MAX_MARKETPLACE_IMAGE_CHARS || listing.image.length > MAX_LISTING_IMAGE_CHARS) {
+          return { ok: false, error: 'Marketplace images are using too much browser storage. Use a smaller image or delete a listing.' }
+        }
+        dispatch({ type: 'marketplace/listing/save', listing })
+        return { ok: true }
+      },
+      deleteMarketplaceListing: (id) => {
+        const hasPendingApproval = stateRef.current.approvals.some(
+          (approval) => approval.status === 'pending' && approval.items.some((item) => item.productId === id),
+        )
+        if (hasPendingApproval) {
+          return { ok: false, error: 'This product is in a pending approval. Resolve that approval before deleting the listing.' }
+        }
+        dispatch({ type: 'marketplace/listing/delete', id })
+        return { ok: true }
+      },
       topUp: (amount) => {
         dispatch({ type: 'wallet/topup', amount, now: Date.now() })
         toast.success(`${money(amount)} demo funds added`)
       },
       resetToSample: () => {
         inflightRefunds.current.clear()
-        dispatch({ type: 'reset', state: sampleState() })
+        dispatch({ type: 'reset', state: { ...sampleState(), marketplace: stateRef.current.marketplace } })
         toast.success('Sample demo data restored')
       },
       startFresh: () => {

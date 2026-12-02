@@ -1,10 +1,10 @@
 import type { CartLine, Product } from '@/types'
-import { getProduct } from '@/data/products'
+import { PRODUCTS } from '@/data/products'
 
 export const MAX_QTY = 10
 
-export function addToCart(cart: CartLine[], productId: string, qty = 1): CartLine[] {
-  const product = getProduct(productId)
+export function addToCart(cart: CartLine[], productId: string, qty = 1, catalog: Product[] = PRODUCTS): CartLine[] {
+  const product = catalog.find((item) => item.id === productId)
   if (!product || product.availability === 'out_of_stock') return cart
   const cap = Math.min(MAX_QTY, product.stock)
   const existing = cart.find((l) => l.productId === productId)
@@ -14,8 +14,8 @@ export function addToCart(cart: CartLine[], productId: string, qty = 1): CartLin
   return [...cart, { productId, qty: Math.min(cap, Math.max(1, qty)) }]
 }
 
-export function setCartQty(cart: CartLine[], productId: string, qty: number): CartLine[] {
-  const product = getProduct(productId)
+export function setCartQty(cart: CartLine[], productId: string, qty: number, catalog: Product[] = PRODUCTS): CartLine[] {
+  const product = catalog.find((item) => item.id === productId)
   if (!product) return cart
   if (qty <= 0) return cart.filter((l) => l.productId !== productId)
   const cap = Math.min(MAX_QTY, product.stock)
@@ -27,9 +27,9 @@ export interface ResolvedLine {
   product: Product
 }
 
-export function resolveCart(cart: CartLine[]): ResolvedLine[] {
+export function resolveCart(cart: CartLine[], catalog: Product[] = PRODUCTS): ResolvedLine[] {
   return cart.flatMap((line) => {
-    const product = getProduct(line.productId)
+    const product = catalog.find((item) => item.id === line.productId)
     return product ? [{ line, product }] : []
   })
 }

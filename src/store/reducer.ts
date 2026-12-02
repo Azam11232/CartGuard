@@ -1,10 +1,11 @@
-import type { Activity, Approval, AppState, ChatMessage, Order, OrderStatus, Settings } from '@/types'
+import type { Activity, Approval, AppState, ChatMessage, DemoSellerProfile, MarketplaceListing, MarketplaceMode, Order, OrderStatus, Settings } from '@/types'
 import type { PaymentReceipt } from '@/services/payment'
 import { money } from '@/lib/format'
 import { addToCart, setCartQty } from '@/logic/cart'
 import { validateApproval } from '@/logic/approvals'
 import { canTransition, createOrder, orderIdFor } from '@/logic/orders'
 import { walletSummary } from '@/logic/wallet'
+import { catalogProducts } from '@/data/catalog'
 
 export type Action =
   | { type: 'cart/add'; productId: string; qty?: number }
@@ -21,6 +22,10 @@ export type Action =
   | { type: 'chat/clear' }
   | { type: 'settings/update'; patch: Partial<Settings> }
   | { type: 'wallet/topup'; amount: number; now: number }
+  | { type: 'marketplace/mode'; mode: MarketplaceMode }
+  | { type: 'marketplace/profile'; patch: Partial<Pick<DemoSellerProfile, 'name' | 'city' | 'blurb'>> }
+  | { type: 'marketplace/listing/save'; listing: MarketplaceListing }
+  | { type: 'marketplace/listing/delete'; id: string }
   | { type: 'reset'; state: AppState }
 
 export const DEMO_START_BALANCE = 50000
@@ -55,9 +60,9 @@ const itemsLabel = (o: Pick<Order, 'items'>) =>
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'cart/add':
-      return { ...state, cart: addToCart(state.cart, action.productId, action.qty ?? 1) }
+      return { ...state, cart: addToCart(state.cart, action.productId, action.qty ?? 1, catalogProducts(state.marketplace)) }
     case 'cart/setQty':
-      return { ...state, cart: setCartQty(state.cart, action.productId, action.qty) }
+      return { ...state, cart: setCartQty(state.cart, action.productId, action.qty, catalogProducts(state.marketplace)) }
     case 'cart/remove':
       return { ...state, cart: state.cart.filter((l) => l.productId !== action.productId) }
     case 'cart/clear':
@@ -89,7 +94,7 @@ export function reducer(state: AppState, action: Action): AppState {
       const approval = state.approvals.find((a) => a.id === action.id)
       if (!approval || approval.status !== 'pending') return state
       const wallet = walletSummary(state)
-      const check = validateApproval(approval, { spendingLimit: state.settings.spendingLimit, availableBalance: wallet.available }, money)
+      const check = validateApproval(approval, { spendingLimit: state.settings.spendingLimit, availableBalance: wallet.available }, money, catalogProducts(state.marketplace))
       if (!check.ok) return state
       const order = createOrder(approval, action.now)
       const label = itemsLabel(order)
@@ -224,6 +229,31 @@ export function reducer(state: AppState, action: Action): AppState {
         }),
       }
     }
+
+    case 'marketplace/mode':
+      return { ...state, marketplace: { ...state.marketplace, mode: action.mode } }
+
+    case 'marketplace/profile':
+      return { ...state, marketplace: { ...state.marketplace, seller: { ...state.marketplace.seller, ...action.patch } } }
+
+    case 'marketplace/listing/save': {
+      const exists = state.marketplace.listings.some((listing) => listing.id === action.listing.id)
+      const listings = exists
+        ? state.marketplace.listings.map((listing) => (listing.id === action.listing.id ? action.listing : listing))
+        : [action.listing, ...state.marketplace.listings]
+      return { ...state, marketplace: { ...state.marketplace, listings } }
+    }
+
+    case 'marketplace/listing/delete':
+      return {
+        ...state,
+        marketplace: {
+          ...state.marketplace,
+          listings: state.marketplace.listings.filter((listing) => listing.id !== action.id),
+        },
+        cart: state.cart.filter((line) => line.productId !== action.id),
+        compare: state.compare.filter((id) => id !== action.id),
+      }
 
     case 'reset':
       return action.state

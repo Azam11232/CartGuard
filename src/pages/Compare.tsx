@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { ArrowRight, ChevronDown, Plus, Scale, X } from 'lucide-react'
-import { PRODUCTS, categoryLabel, getMerchant, getProduct } from '@/data/products'
+import { categoryLabel } from '@/data/products'
+import { catalogMerchant, catalogProducts } from '@/data/catalog'
 import { money } from '@/lib/format'
 import { Link, useRouter } from '@/lib/router'
 import { useStore } from '@/store/AppStore'
@@ -30,9 +31,10 @@ function Row({ label, items, differs, children }: { label: string; items: Produc
 export default function Compare() {
   const { state, actions } = useStore()
   const { navigate } = useRouter()
+  const catalog = useMemo(() => catalogProducts(state.marketplace), [state.marketplace])
 
-  const items = useMemo(() => state.compare.map(getProduct).filter((p): p is Product => !!p), [state.compare])
-  const addable = PRODUCTS.filter((p) => !state.compare.includes(p.id))
+  const items = useMemo(() => state.compare.map((id) => catalog.find((p) => p.id === id)).filter((p): p is Product => !!p), [catalog, state.compare])
+  const addable = catalog.filter((p) => !state.compare.includes(p.id))
 
   const bestPrice = Math.min(...items.map((p) => p.price))
   const bestRating = Math.max(...items.map((p) => p.rating))
@@ -127,8 +129,8 @@ export default function Compare() {
                 <Row label="Rating (demo)" items={items} differs={multi && new Set(items.map((p) => p.rating)).size > 1}>
                   {(p) => (
                     <span className="flex flex-wrap items-center gap-2">
-                      <Rating value={p.rating} />
-                      {multi && p.rating === bestRating && items.some((q) => q.rating !== bestRating) && <Badge tone="success">Highest</Badge>}
+                      {p.listingSource ? <span className="text-ink-3">Not yet rated</span> : <Rating value={p.rating} />}
+                      {!p.listingSource && multi && p.rating === bestRating && items.some((q) => q.rating !== bestRating) && <Badge tone="success">Highest</Badge>}
                     </span>
                   )}
                 </Row>
@@ -144,7 +146,7 @@ export default function Compare() {
                   {(p) => <AvailabilityBadge product={p} />}
                 </Row>
                 <Row label="Merchant" items={items} differs={multi && new Set(items.map((p) => p.merchantId)).size > 1}>
-                  {(p) => getMerchant(p.merchantId).name}
+                  {(p) => catalogMerchant(p.merchantId, state.marketplace.seller).name}
                 </Row>
                 <Row label="Category" items={items} differs={multi && new Set(items.map((p) => p.category)).size > 1}>
                   {(p) => categoryLabel(p.category)}

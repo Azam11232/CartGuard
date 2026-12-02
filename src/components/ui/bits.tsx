@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Check, Star, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ApprovalStatus, ActivityStatus, Availability, ArtKind, Order, OrderStatus, PaymentStatus, Product } from '@/types'
+import type { ProductPhoto } from '@/data/photos'
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, buildTimeline } from '@/logic/orders'
 import { ProductImage } from '@/components/ProductImage'
 import { AnimatedNumber, EASE } from './motion'
@@ -95,6 +96,7 @@ interface ThumbItem {
   title: string
   art: ArtKind
   tone: string
+  photo?: ProductPhoto
 }
 
 /** Small framed product photo used in lists. */
@@ -103,7 +105,7 @@ export function Thumb({ item, size = 'md' }: { item: ThumbItem; size?: 'sm' | 'm
   return (
     <span className={cx('neu-well-sm inline-block shrink-0 overflow-hidden !rounded-ctl p-1', dim)}>
       <span className="block h-full w-full overflow-hidden rounded-[12px]">
-        <ProductImage productId={item.productId ?? item.id ?? ''} title={item.title} art={item.art} tone={item.tone} />
+        <ProductImage productId={item.productId ?? item.id ?? ''} title={item.title} art={item.art} tone={item.tone} photo={item.photo} />
       </span>
     </span>
   )

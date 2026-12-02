@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, Eye, Scale, Send, Sparkles, Trash2 } from 'lucide-react'
 import type { ChatRecommendation } from '@/types'
-import { getProduct } from '@/data/products'
+import { catalogProducts } from '@/data/catalog'
 import { money } from '@/lib/format'
 import { Link, useRouter } from '@/lib/router'
 import { useStore } from '@/store/AppStore'
@@ -20,7 +20,8 @@ const SUGGESTIONS = [
 function Recommendation({ rec, budget, index }: { rec: ChatRecommendation; budget: number | null; index: number }) {
   const { state, actions } = useStore()
   const { navigate } = useRouter()
-  const product = getProduct(rec.productId)
+  const catalog = useMemo(() => catalogProducts(state.marketplace), [state.marketplace])
+  const product = catalog.find((item) => item.id === rec.productId)
   if (!product) return null
   const comparing = state.compare.includes(product.id)
 

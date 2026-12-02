@@ -1,5 +1,6 @@
-import type { Approval, ApprovalSource, CartLine, LineSnapshot, Product } from '@/types'
-import { getMerchant, getProduct } from '@/data/products'
+import type { Approval, ApprovalSource, CartLine, DemoSellerProfile, LineSnapshot, Product } from '@/types'
+import { PRODUCTS } from '@/data/products'
+import { catalogMerchant } from '@/data/catalog'
 import { DAY_MS } from '@/lib/format'
 
 export const FREE_DELIVERY_THRESHOLD = 1500
@@ -19,13 +20,16 @@ interface BuildOptions {
   now: number
   /** Unique token so ids never collide when several are created in one tick. */
   nonce: string
+  catalog?: Product[]
+  seller?: DemoSellerProfile
 }
 
 /** Turn cart lines into one approval request per merchant. */
 export function buildApprovals(lines: CartLine[], opts: BuildOptions): Approval[] {
+  const catalog = opts.catalog ?? PRODUCTS
   const groups = new Map<string, Array<{ product: Product; qty: number }>>()
   for (const line of lines) {
-    const product = getProduct(line.productId)
+    const product = catalog.find((item) => item.id === line.productId)
     if (!product) continue
     const list = groups.get(product.merchantId) ?? []
     list.push({ product, qty: line.qty })
@@ -40,7 +44,7 @@ export function buildApprovals(lines: CartLine[], opts: BuildOptions): Approval[
       id: `APR-${opts.nonce}${i}`,
       source: opts.source,
       merchantId,
-      merchantName: getMerchant(merchantId).name,
+      merchantName: catalogMerchant(merchantId, opts.seller).name,
       items,
       subtotal,
       deliveryFee,
@@ -70,7 +74,7 @@ export interface Validation {
   ceiling: number
 }
 
-export function validateApproval(a: Approval, ctx: ValidationContext, fmt: (n: number) => string): Validation {
+export function validateApproval(a: Approval, ctx: ValidationContext, fmt: (n: number) => string, catalog: Product[] = PRODUCTS): Validation {
   const issues: ApprovalIssue[] = []
   const ceiling = a.requestBudget ? Math.min(a.requestBudget, ctx.spendingLimit) : ctx.spendingLimit
 
@@ -93,7 +97,7 @@ export function validateApproval(a: Approval, ctx: ValidationContext, fmt: (n: n
     })
   }
   for (const item of a.items) {
-    const product = getProduct(item.productId)
+    const product = catalog.find((entry) => entry.id === item.productId)
     if (!product || product.availability === 'out_of_stock') {
       issues.push({ code: 'stock', message: `${item.title} is currently out of stock.` })
     } else if (item.qty > product.stock) {

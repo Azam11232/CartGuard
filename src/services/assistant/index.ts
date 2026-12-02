@@ -114,7 +114,11 @@ function reasonsFor(p: Product, parsed: ParsedQuery, matched: string[]): string[
   }
   if (matched.length) reasons.push(`Matches ${matched.map((t) => `"${t}"`).join(', ')} from your request.`)
   if (p.highlights[0]) reasons.push(`${p.highlights.slice(0, 2).join(' and ')}.`)
-  reasons.push(`Rated ${p.rating.toFixed(1)} (demo data) by ${p.reviews.toLocaleString('en-IN')} reviewers.`)
+  reasons.push(
+    p.listingSource
+      ? 'New demo marketplace listing with no ratings yet.'
+      : `Rated ${p.rating.toFixed(1)} (demo data) by ${p.reviews.toLocaleString('en-IN')} reviewers.`,
+  )
   if (p.deliveryDays <= 2) reasons.push(`Fast delivery in about ${p.deliveryDays} days.`)
   return reasons.slice(0, 4)
 }
@@ -188,7 +192,8 @@ export class LocalShoppingAssistant implements ShoppingAssistant {
     const top = scored.slice(0, 4)
 
     const cheapestId = [...top].sort((a, b) => a.p.price - b.p.price)[0].p.id
-    const topRatedId = [...top].sort((a, b) => b.p.rating - a.p.rating)[0].p.id
+    const rated = top.filter(({ p }) => !p.listingSource)
+    const topRatedId = rated.length ? [...rated].sort((a, b) => b.p.rating - a.p.rating)[0].p.id : null
     const results: ChatRecommendation[] = top.map(({ p, matched, score }, i) => ({
       productId: p.id,
       score: Math.round(score),
